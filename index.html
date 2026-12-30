@@ -38,6 +38,7 @@ a.c{display:flex;align-items:center;gap:14px;padding:12px 14px;margin:0 0 8px;bo
 
 <div id="setup"></div>
 
+<div id="ready"></div>
 <div class="top"><div><b id="kt">—</b><span>共テまで</span></div><div><b id="mn">—</b><span>残りの目安</span></div><div><b id="cn">—</b><span>終わった数</span></div></div>
 <div class="bar"><i id="pb"></i></div>
 <h2 id="th">今日やること</h2>
@@ -126,7 +127,7 @@ document.addEventListener("click", async e => {
   if (e.target.id === "tkSave") {
     const v = $("tk").value.trim(); if (!v) return;
     JK.setToken(v); $("tkMsg").textContent = "確認しています…";
-    try { const r = await JK.check(); if (r.ok && r.push) { showKey = false; $("st").textContent = "鍵を保存しました。"; render(); load(); } else { JK.clearToken(); $("tkMsg").textContent = r.ok ? "この鍵では書き込みができません。Contents を Read and write にしてください。" : "鍵が正しくないか、juken-data が選ばれていません（エラー " + r.status + "）。"; } }
+    try { const r = await JK.check(); if (r.ok && r.push) { showKey = false; $("st").textContent = "鍵を保存しました。"; render(); load(); prep(); } else { JK.clearToken(); $("tkMsg").textContent = r.ok ? "この鍵では書き込みができません。Contents を Read and write にしてください。" : "鍵が正しくないか、juken-data が選ばれていません（エラー " + r.status + "）。"; } }
     catch (er) { $("tkMsg").textContent = "ネットにつながっていないようです。つながってからもう一度押してください。"; JK.clearToken(); }
   }
 });
@@ -139,7 +140,32 @@ async function load() {
   } catch (e) { $("st").textContent = navigator.onLine ? "GitHub に接続できませんでした。前回の内容を表示しています。" : "ネットなし：前回受け取った内容を表示しています。"; }
   render();
 }
-render(); load();
+/* オフラインの準備：アプリの画面と単語データが端末にあるか */
+const WORDS = [["英検", "eiken-words.json"], ["熟語", "jukugo-words.json"], ["過去問単語", "kakomon-words.json"]];
+let prepping = false;
+async function readyState() {
+  let sw = false, have = {};
+  try { const r = await navigator.serviceWorker?.getRegistration(); sw = !!(r && (r.active || r.waiting || r.installing)); } catch (e) {}
+  try { const c = await caches.open("jk-data-v1"); for (const [, f] of WORDS) have[f] = !!(await c.match(new URL("jk-data/" + f, location.origin + "/").href)); } catch (e) {}
+  return { sw, have };
+}
+async function renderReady(msg) {
+  const st = await readyState(), all = st.sw && WORDS.every(([, f]) => st.have[f]);
+  if (!JK.token()) { $("ready").innerHTML = ""; return; }
+  $("ready").innerHTML = all && !msg ? `<p style="font-size:13px;color:var(--ok);margin:0 0 10px">✓ ネットなしで使う準備ができています</p>` :
+    `<div class="box warn"><h3>ネットなしで使う準備</h3><p>${st.sw ? "✓" : "…"} アプリの画面　${WORDS.map(([n, f]) => (st.have[f] ? "✓ " : "✗ ") + n).join("　")}</p>
+    <p>${msg || "ネットにつながっているうちに「準備する」を押してください（約1.5MB）。"}</p><p><button class="pri" id="prep" type="button"${prepping ? " disabled" : ""}>${prepping ? "準備中…" : "準備する"}</button></p></div>`;
+}
+async function prep() {
+  if (prepping) return; prepping = true; renderReady("ダウンロードしています…");
+  let ng = 0;
+  try { await navigator.serviceWorker?.register("sw.js"); await navigator.serviceWorker?.ready; } catch (e) { ng++; }
+  for (const [, f] of WORDS) { try { await (await JK.data(f)).text(); } catch (e) { ng++; } }
+  prepping = false; renderReady(ng ? (navigator.onLine ? "一部ダウンロードできませんでした。鍵が正しいか確かめて、もう一度押してください。" : "ネットにつながっていません。つながってから押してください。") : "");
+}
+document.addEventListener("click", e => { if (e.target.id === "prep") prep(); });
+render(); load(); renderReady();
+if (JK.token() && navigator.onLine) setTimeout(async () => { const st = await readyState(); if (!st.sw || !WORDS.every(([, f]) => st.have[f])) prep(); }, 1500);
 addEventListener("online", load);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { render(); load(); } });
 }
