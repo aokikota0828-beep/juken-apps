@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="受験アプリ"><meta name="theme-color" content="#0b4f8a"><title>志望校 過去問単語</title>
+<meta name="claude:search" content="慶應義塾大学薬学部（2022〜2026年）と早稲田大学理工系（2024〜2026年）の英語の過去問に出た単語・熟語を覚える学習アプリ。仕分け、新しい単語、間隔反復の復習に加え、大問（長文）ごとに単語を学べる。英検準1級の単語と重なる語は除外できる。単語カード、フラッシュカード、SRS アプリのような画面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#110d0b);--ink:light-dark(#16130f,#f3efe9);--mut:light-dark(#655e55,#b1a99e);--line:light-dark(#e8e3dc,#2b241f);--card:light-dark(#f6f3ef,#1c1612);--acc:light-dark(#d9411e,#ff6a45);--accBg:#d9411e;--ok:light-dark(#1f8a5c,#3fd096);--ng:light-dark(#c2311f,#ff6b5a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;background:var(--card);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:#fff}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header.top{background:var(--accBg);color:#fff;padding:22px 0 24px}
+header.top .wrap{display:grid;gap:14px}
+h1{font:900 clamp(30px,7vw,46px)/1.08 "Noto Sans JP",sans-serif;margin:0}
+.sub{opacity:.9;font-size:14px}
+.big3{display:flex;gap:22px;flex-wrap:wrap}
+.big3 div{font-size:13px;opacity:.9}.big3 b{display:block;font:800 28px/1.1 Inter,sans-serif;opacity:1}
+.bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.2)}
+.bar s{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}
+.legend em{font-style:normal;display:inline-flex;align-items:center;gap:6px}
+.legend em::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+main{padding:14px 0 60px}
+h2{font-size:20px;margin:24px 0 12px;line-height:1.3}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:40px;padding:6px 14px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.tasks{display:grid;gap:12px}
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:16px;border-radius:16px;background:var(--card)}
+.task h3{margin:0;font-size:17px}.task p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.task .cnt{font:800 24px Inter,sans-serif;text-align:right}
+.task .act{grid-column:1/-1}
+@media(min-width:560px){.task{grid-template-columns:minmax(0,1fr) auto auto}.task .act{grid-column:auto}}
+.task.ok{opacity:.65}
+.units{display:grid;gap:8px}
+.unit{display:grid;grid-template-columns:4.6em minmax(0,1fr) 92px auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card);font-size:14px}
+.unit .y{font:700 13px Inter,sans-serif;color:var(--mut)}
+.unit .t b{display:block;font-size:15px}.unit .t span{color:var(--mut);font-size:13px}
+.unit .ub{height:8px;border-radius:9px;background:var(--line);overflow:hidden;display:flex}
+.unit .ub s{display:block;height:100%}
+.unit button{min-height:40px;padding:6px 12px;font-size:14px}
+@media(max-width:520px){.unit{grid-template-columns:minmax(0,1fr) auto}.unit .y{grid-column:1/-1}.unit .ub{grid-column:1/-1;order:3}}
+.note{font-size:14px;color:var(--mut)}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:700;min-height:32px}
+select{font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+label.sw{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px;cursor:pointer}
+label.sw input{width:22px;height:22px;accent-color:var(--acc)}
+textarea{width:100%;min-height:80px;font:13px/1.4 ui-monospace,monospace;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px}
+
+#study{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
+#study.on{display:flex}
+.sh{display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+.sh .t{font-weight:700;flex:1}.sh .c{font:600 14px Inter,sans-serif;color:var(--mut)}
+.prog{height:4px;background:var(--line)}.prog s{display:block;height:100%;background:var(--acc);transition:width .2s}
+.stage{flex:1;overflow:auto;display:grid;place-items:center;padding:20px 16px}
+.cardx{width:100%;max-width:640px;text-align:center}
+.word{font:800 clamp(34px,9vw,58px)/1.12 Inter,sans-serif;overflow-wrap:anywhere}
+.meta{color:var(--mut);margin-top:6px;font-size:14px}
+.meaning{font-size:clamp(19px,4.6vw,24px);font-weight:700;margin-top:20px;line-height:1.45}
+.ctx{margin:16px auto 0;text-align:left;max-width:600px;font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px}
+.ctx b{color:var(--ink);font-weight:600}
+.src{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.src span{font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--card)}
+.timer{height:6px;border-radius:99px;background:var(--line);overflow:hidden;max-width:320px;margin:24px auto 0}
+.timer s{display:block;height:100%;width:100%;background:var(--acc);transform-origin:left}
+.timer.go s{animation:shrink 3s linear forwards}
+@keyframes shrink{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.timer.go s{animation:none}.prog s{transition:none}}
+.prev{min-height:44px;font-size:14px;color:var(--mut);padding:8px 16px;border-top:1px solid var(--line);text-align:center}
+.prev button{margin-left:8px;min-height:36px;padding:4px 12px;font-size:13px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px max(16px,env(safe-area-inset-left,0px)) max(14px,env(safe-area-inset-bottom,0px))}
+.btns button{min-height:62px;font-size:17px}
+.btns .no{background:light-dark(#fde7e4,#3a1a18);color:var(--ng)}
+.btns .yes{background:light-dark(#e1f5ec,#123526);color:var(--ok)}
+.btns .one{grid-column:1/-1}
+.kbd{font:500 12px Inter,sans-serif;opacity:.6;margin-left:6px}
+.say{min-height:40px;padding:6px 12px;font-size:13px;margin-top:12px}
+.done h2{font-size:26px;margin:0 0 8px}
+.miss{display:grid;gap:4px;text-align:left;margin-top:16px;max-height:40vh;overflow:auto;font-size:14px}
+</style>
+</head>
+<body>
+<a href="../" style="position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;padding:8px 12px;border-radius:999px;background:#0b4f8a;color:#fff;font:600 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px #0004">← ホーム</a>
+<script>window.JK_APP="kakomon"</script><script src="../lib/gh.js"></script>
+
+<header class="top"><div class="wrap">
+  <h1>志望校 過去問単語</h1>
+  <div class="sub">慶應 薬 2022〜2026・早稲田 理工 2024〜2026 の英語長文に出た単語と熟語</div>
+  <div class="big3"><div><b id="hN">–</b>対象の語数</div><div><b id="hM">0</b>定着</div><div><b id="hD">0</b>今日の復習</div></div>
+  <div class="bar" id="allBar" aria-hidden="true"></div>
+  <div class="legend" id="legend"></div>
+</div></header>
+
+<main class="wrap">
+  <h2>範囲</h2>
+  <div class="chips" id="schools"></div>
+  <div class="chips" id="years" style="margin-top:8px"></div>
+  <label class="sw"><input type="checkbox" id="exE">英検準1級アプリと重なる単語を除く</label>
+
+  <h2>今日やること</h2>
+  <div class="tasks" id="tasks"><p class="note" id="ld">単語を読み込んでいます…</p></div>
+  <div class="row"><label for="daily">1日の新しい単語</label><select id="daily"><option>20</option><option>30</option><option>50</option><option>80</option><option>100</option></select></div>
+
+  <h2>大問ごとに学ぶ</h2>
+  <p class="note">過去問を解く前後に、その長文の単語だけをまとめて覚えられます。</p>
+  <div class="units" id="units"></div>
+
+  <section style="margin-top:26px">
+    <details>
+      <summary>やり方</summary>
+      <ul class="note">
+        <li><b>仕分け</b>：単語を見て意味を思い浮かべ、「意味を見る」で確かめてから「知ってた／知らなかった」。</li>
+        <li><b>新しい単語</b>：「知らなかった」単語を1回30語ずつ。思い出してから答えを見て○×。×は数語あとにまた出て、○になるまで続きます。</li>
+        <li><b>復習</b>：覚えた日から 1・3・7・14・30 日後に出ます。5回続けて○で「定着」。×なら翌日からやり直しです。</li>
+        <li><b>大問ごとに学ぶ</b>：その長文の単語（知ってた単語と定着した単語を除く）をまとめて回します。覚えた単語は復習の予定に入ります。</li>
+        <li>カードの下に、その単語が出た<b>大学・年度・大問</b>と、<b>本文の例文</b>が表示されます。</li>
+      </ul>
+    </details>
+    <details>
+      <summary>バックアップ</summary>
+      <div class="row"><button id="expBtn">記録をコピー</button><button id="impBtn">貼り付けた記録を読み込む</button><button id="resetBtn">記録を消す</button></div>
+      <textarea id="ioBox" aria-label="記録のテキスト"></textarea>
+      <p class="note" id="ioMsg"></p>
+      <p class="note" id="sync">記録はこの端末に保存されます。</p>
+    </details>
+  </section>
+</main>
+
+<div id="study" role="dialog" aria-modal="true" aria-labelledby="stT">
+  <div class="sh"><button id="stX">← 戻る</button><span class="t" id="stT"></span><span class="c" id="stC"></span></div>
+  <div class="prog"><s id="stP"></s></div>
+  <div class="stage" id="stage"></div>
+  <div class="prev" id="prev"></div>
+  <div class="btns" id="btns"></div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const KEY = "kakomon-tango-v1", INT = [1, 3, 7, 14, 30], CHUNK = 30, SCH = { K: "慶應 薬", W: "早稲田 理工" };
+let U = [], W = [], byN = new Map();
+const fresh = () => ({ w: {}, daily: 30, ex: true, sch: { K: true, W: true }, yr: {}, nd: {} });
+let S = fresh(), dbRef = null, saveT = null;
+
+/* 日付は「日番号」で扱う（ローカルの日付） */
+const dayNo = () => { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+const st = n => S.w[n] || (S.w[n] = { s: 0, l: 0, d: 0, x: 0, k: 0 });
+// s: 0 未仕分け / 1 知ってた / 2 知らない / 3 学習中（l 段階、5で定着）
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => { if (!dbRef) return; try { await dbRef.set({ json: JSON.stringify(S), at: Date.now() }); } catch (e) {} }, 1200);
+}
+try { const t = localStorage.getItem(KEY); if (t) S = Object.assign(fresh(), JSON.parse(t)); } catch (e) {}
+async function connect() {
+  try {
+    if (!window.claude?.use) return;
+    const [db, u] = await Promise.all([claude.use("db"), claude.use("user")]);
+    if (!db || !u) { $("sync").textContent = "記録はこの端末に保存されています（ホームで鍵を設定すると、ほかの端末とも同期します）。"; return; }
+    dbRef = db.doc("data/users/" + (await u.id()) + "/kakomon");
+    const snap = await dbRef.get(), sc = o => Object.values(o.w || {}).filter(x => x.s).length + Object.values(o.w || {}).reduce((a, x) => a + (x.l || 0), 0);
+    if (snap.exists) { const r = JSON.parse(snap.data().json); if (sc(r) >= sc(S)) { S = Object.assign(fresh(), r); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (!R) render(); } else save(); }
+    else if (sc(S)) save();
+    $("sync").textContent = "記録は GitHub の保管場所に保存され、ほかの端末でも続きからできます。";
+  } catch (e) {}
+}
+
+/* 範囲 */
+const unitOn = ui => { const u = U[ui]; return S.sch[u[0]] && S.yr[u[0] + u[1]] !== false; };
+const inScope = w => w[5].some(unitOn) && !(S.ex && w[6]);
+const scope = () => W.filter(inScope);
+const due = D => scope().filter(w => { const o = st(w[0]); return o.s === 3 && o.l < 5 && o.d <= D && o.k !== D; }).map(w => w[0]);
+const pool = () => scope().filter(w => st(w[0]).s === 2).map(w => w[0]);
+const untri = () => scope().filter(w => st(w[0]).s === 0).map(w => w[0]);
+
+function render() {
+  const D = dayNo();
+  $("schools").innerHTML = Object.entries(SCH).map(([k, v]) => `<button aria-pressed="${!!S.sch[k]}" data-sch="${k}">${v}</button>`).join("");
+  const ys = [...new Set(U.map(u => u[0] + u[1]))].filter(k => S.sch[k[0]]);
+  $("years").innerHTML = ys.map(k => `<button aria-pressed="${S.yr[k] !== false}" data-yr="${k}">${SCH[k[0]].split(" ")[0]} ${k.slice(1)}</button>`).join("");
+  $("exE").checked = !!S.ex;
+  $("daily").value = String(S.daily);
+
+  const sc = scope(), c = [0, 0, 0, 0, 0];
+  for (const w of sc) { const o = st(w[0]); c[o.s === 1 ? 0 : o.s === 3 ? (o.l >= 5 ? 1 : 2) : o.s === 2 ? 3 : 4]++; }
+  const parts = [["知ってた", c[0], "#ffd2c4"], ["定着", c[1], "#7ff0b8"], ["覚えている途中", c[2], "#ffe08a"], ["これから", c[3], "#3a1208"], ["未仕分け", c[4], "rgba(255,255,255,.28)"]];
+  $("allBar").innerHTML = parts.map(p => `<s style="width:${sc.length ? p[1] / sc.length * 100 : 0}%;background:${p[2]}"></s>`).join("");
+  $("legend").innerHTML = parts.map(p => `<em style="--c:${p[2]}">${p[0]} ${p[1]}</em>`).join("");
+  const du = due(D), un = untri(), pl = pool(), nd = S.nd[D] || 0;
+  $("hN").textContent = sc.length; $("hM").textContent = c[1]; $("hD").textContent = du.length;
+
+  const T = [
+    ["復習", "覚えてから 1・3・7・14・30 日たった単語", du.length, "rev", du.length ? "はじめる" : null],
+    ["仕分け", `この範囲で、まだ仕分けていない単語`, un.length, "tri", un.length ? "はじめる" : null],
+    ["新しい単語", `今日の目標 ${S.daily}語　終わった数 ${nd}語`, Math.max(0, Math.min(S.daily - nd, pl.length)), "new", pl.length ? (nd < S.daily ? "30語やる" : "もう30語") : null]
+  ];
+  if (!pl.length && un.length) T[2][1] = "仕分けで「知らなかった」にした単語がここに入ります";
+  $("tasks").innerHTML = T.map(t => `<div class="task ${t[4] ? "" : "ok"}"><div><h3>${t[0]}</h3><p>${t[1]}</p></div><span class="cnt">${t[2]}</span>${t[4] ? `<button class="pri act" data-go="${t[3]}">${t[4]}</button>` : ""}</div>`).join("");
+
+  $("units").innerHTML = U.map((u, i) => [u, i]).filter(([u, i]) => unitOn(i)).map(([u, i]) => {
+    const ws = W.filter(w => w[5].includes(i) && !(S.ex && w[6]));
+    const k = [0, 0, 0]; ws.forEach(w => { const o = st(w[0]); k[o.s === 1 || (o.s === 3 && o.l >= 5) ? 0 : o.s === 3 ? 1 : 2]++; });
+    const left = k[1] + k[2];
+    return `<div class="unit"><span class="y">${SCH[u[0]].split(" ")[0]} ${u[1]}</span><div class="t"><b>${esc(u[2])}</b><span>${esc(u[3])}・${ws.length}語</span></div>
+      <div class="ub" title="済み ${k[0]}・途中 ${k[1]}・未 ${k[2]}"><s style="width:${ws.length ? k[0] / ws.length * 100 : 0}%;background:var(--ok)"></s><s style="width:${ws.length ? k[1] / ws.length * 100 : 0}%;background:#f0b429"></s></div>
+      <button data-unit="${i}" ${left ? "" : "disabled"}>${left ? left + "語" : "済み"}</button></div>`;
+  }).join("") || `<p class="note">範囲を選んでください。</p>`;
+}
+
+/* ---------- 学習 ---------- */
+let R = null;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const speak = t => { try { const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = .9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} };
+function open(mode, ui) {
+  const D = dayNo(); let q = [], title = "";
+  if (mode === "tri") { q = untri(); title = "仕分け"; }
+  if (mode === "rev") { q = shuffle(due(D)); title = "復習"; }
+  if (mode === "new") { q = shuffle(pool().slice(0, CHUNK)); title = "新しい単語"; }
+  if (mode === "unit") { const u = U[ui]; q = shuffle(W.filter(w => w[5].includes(ui) && !(S.ex && w[6])).filter(w => { const o = st(w[0]); return o.s !== 1 && !(o.s === 3 && o.l >= 5); }).map(w => w[0])); title = `${SCH[u[0]]} ${u[1]} ${u[2]}`; }
+  if (!q.length) return;
+  R = { mode, q, title, total: q.length, done: 0, shown: false, miss: [] };
+  $("stT").textContent = title; $("study").classList.add("on"); document.body.style.overflow = "hidden";
+  show(); $("stX").focus();
+}
+function close() { $("study").classList.remove("on"); document.body.style.overflow = ""; R = null; render(); }
+const srcTags = w => w[5].map(ui => { const u = U[ui]; return `<span>${SCH[u[0]]} ${u[1]} ${esc(u[2])}</span>`; }).join("");
+function face(w, rev) {
+  return `<div class="cardx"><div class="word" lang="en">${esc(w[1])}</div><div class="meta">${w[3] ? esc(w[3]) : ""}${w[6] ? "　英検準1級にも" : ""}</div>
+  ${rev ? `<div class="meaning">${esc(w[2])}</div>${w[4] ? `<div class="ctx"><div><b>本文の例文</b></div><div lang="en">${esc(w[4])}</div></div>` : ""}<div class="src">${srcTags(w)}</div>` : (R.mode === "tri" ? `<div class="timer" id="tm"><s></s></div>` : "")}
+  <button class="say" data-say="${esc(w[1])}">発音を聞く</button></div>`;
+}
+function show() {
+  $("stC").textContent = R.mode === "tri" ? `${R.done} / ${R.total}` : `残り ${R.q.length}`;
+  $("stP").style.width = (R.mode === "tri" ? R.done / R.total : 1 - R.q.length / Math.max(R.total, R.q.length)) * 100 + "%";
+  if (!R.q.length) return finish();
+  R.shown = false;
+  $("stage").innerHTML = face(byN.get(R.q[0]), false);
+  if (R.mode === "tri") requestAnimationFrame(() => $("tm")?.classList.add("go"));
+  $("btns").innerHTML = `<button class="pri one" data-a="show">${R.mode === "tri" ? "意味を見る" : "答えを見る"}<span class="kbd">space</span></button>`;
+  $("prev").innerHTML = (R.mode === "tri" ? "3秒以内に意味が浮かんだかを正直に判定します" : "思い出してから答えを見る。×の単語は○になるまで続きます") + UNDO();
+}
+function reveal() {
+  if (!R || R.shown || !R.q.length) return;
+  R.shown = true;
+  $("stage").innerHTML = face(byN.get(R.q[0]), true);
+  $("btns").innerHTML = R.mode === "tri" ? `<button class="no" data-a="0">知らなかった<span class="kbd">←</span></button><button class="yes" data-a="1">知ってた<span class="kbd">→</span></button>` : `<button class="no" data-a="0">× わからなかった<span class="kbd">←</span></button><button class="yes" data-a="1">○ わかった<span class="kbd">→</span></button>`;
+  $("prev").innerHTML = (R.mode === "tri" ? "意味がすぐ浮かび、合っていたら「知ってた」" : "") + UNDO();
+}
+function answer(a) {
+  if (!R || !R.q.length) return;
+  if (!R.shown) return reveal();
+  const D = dayNo(), n = R.q[0], o = st(n);
+  R.undo = { n, D, o: { ...o }, q: R.q.slice(), done: R.done, miss: R.miss.slice(), nd: S.nd[D] };
+  R.q.shift();
+  if (R.mode === "tri") { o.s = a ? 1 : 2; R.done++; }
+  else if (R.mode === "rev") {
+    if (a) { if (!R.miss.includes(n)) { o.l = Math.min(5, o.l + 1); o.d = o.l < 5 ? D + INT[o.l] : 0; } o.k = D; R.done++; }
+    else { if (!R.miss.includes(n)) { o.l = 0; o.x++; o.d = D + 1; R.miss.push(n); } R.q.splice(Math.min(R.q.length, 4), 0, n); }
+  } else { // new / unit
+    if (a) { if (o.s !== 3) { o.s = 3; o.l = 0; o.d = D + 1; if (R.mode === "new") S.nd[D] = (S.nd[D] || 0) + 1; } o.k = D; R.done++; }
+    else { R.q.splice(Math.min(R.q.length, 4), 0, n); R.miss.includes(n) || R.miss.push(n); if (o.s === 3) { o.l = 0; o.x++; o.d = D + 1; } }
+  }
+  save(); show();
+}
+const UNDO = () => R && R.undo ? `<button data-a="undo">↶ 直前の答えを取り消す</button>` : "";
+function undo() {
+  const u = R && R.undo; if (!u) return;
+  S.w[u.n] = u.o; R.q = u.q; R.done = u.done; R.miss = u.miss;
+  if (u.nd === undefined) delete S.nd[u.D]; else S.nd[u.D] = u.nd;
+  R.undo = null; save(); show();
+}
+function finish() {
+  let msg;
+  if (R.mode === "tri") { const sc = scope(); msg = `<h2>仕分けおわり</h2><p>知ってた <b>${sc.filter(w => st(w[0]).s === 1).length}</b>語 ／ これから覚える <b>${pool().length}</b>語</p>`; }
+  else msg = `<h2>おわり</h2><p>${R.done}語${R.miss.length ? `、×になったのは ${R.miss.length}語` : "、全部○"}</p>`;
+  const ml = R.miss.length ? `<div class="miss">${R.miss.map(n => { const w = byN.get(n); return `<div><b lang="en">${esc(w[1])}</b>　${esc(w[2])}</div>`; }).join("")}</div>` : "";
+  $("stage").innerHTML = `<div class="cardx done">${msg}${ml}</div>`;
+  $("btns").innerHTML = R.mode === "new" && pool().length ? `<button data-a="home">ホームへ</button><button class="pri" data-a="more">次の30語</button>` : `<button class="pri one" data-a="home">ホームへ</button>`;
+  $("prev").innerHTML = UNDO();
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.sch) { S.sch[b.dataset.sch] = !S.sch[b.dataset.sch]; save(); render(); }
+  if (b.dataset.yr) { S.yr[b.dataset.yr] = S.yr[b.dataset.yr] === false; save(); render(); }
+  if (b.dataset.go) open(b.dataset.go);
+  if (b.dataset.unit) open("unit", +b.dataset.unit);
+  if (b.dataset.say) speak(b.dataset.say);
+  const a = b.dataset.a;
+  if (a === "show") reveal(); else if (a === "undo") undo(); else if (a === "home") close(); else if (a === "more") { close(); open("new"); } else if (a === "0" || a === "1") answer(+a);
+});
+document.addEventListener("keydown", e => {
+  if (!R || e.target.matches("input,textarea,select")) return;
+  if (e.key === "Escape") return close();
+  if ((e.key === "z" || e.key === "Backspace") && R.undo) { e.preventDefault(); return undo(); }
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (R.q.length && !R.shown) reveal(); return; }
+  if (!R.q.length) return;
+  if (e.key === "ArrowLeft" || e.key === "1") { e.preventDefault(); answer(0); }
+  if (e.key === "ArrowRight" || e.key === "2") { e.preventDefault(); answer(1); }
+});
+$("stX").onclick = close;
+$("exE").onchange = () => { S.ex = $("exE").checked; save(); render(); };
+$("daily").onchange = () => { S.daily = +$("daily").value; save(); render(); };
+$("expBtn").onclick = async () => { const t = JSON.stringify(S); $("ioBox").value = t; try { await navigator.clipboard.writeText(t); $("ioMsg").textContent = "コピーしました。"; } catch (e) { $("ioMsg").textContent = "上の枠のテキストを選んでコピーしてください。"; } };
+$("impBtn").onclick = () => { try { const r = JSON.parse($("ioBox").value); if (!r.w) throw 0; S = Object.assign(fresh(), r); save(); render(); $("ioMsg").textContent = "読み込みました。"; } catch (e) { $("ioMsg").textContent = "読み込めませんでした。"; } };
+let arm = 0;
+$("resetBtn").onclick = () => { if (!arm) { arm = 1; $("resetBtn").textContent = "本当に消す（もう一度押す）"; setTimeout(() => { arm = 0; $("resetBtn").textContent = "記録を消す"; }, 4000); return; } S = fresh(); save(); render(); $("ioMsg").textContent = "記録を消しました。"; };
+
+(async () => {
+  try {
+    const res = await JK.data("kakomon-words.json"), rd = res.body.getReader(), ch = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; ch.push(value); got += value.length; const l = $("ld"); if (l) l.textContent = `単語を読み込んでいます… ${Math.round(got / 1024)} KB`; }
+    const data = JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()));
+    U = data.units; W = data.words; byN = new Map(W.map(w => [w[0], w]));
+    render(); connect();
+  } catch (e) { $("tasks").innerHTML = `<p class="note">単語データを読み込めませんでした。ページを開き直してください。</p>`; }
+})();
+}
+</script>
+</body>
+</html>

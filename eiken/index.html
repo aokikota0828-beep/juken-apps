@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="受験アプリ"><meta name="theme-color" content="#0b4f8a"><title>英検準1級 20日間トレーニング</title>
+<meta name="claude:search" content="英検準1級の単語2,060語を20日間で覚えるための学習アプリ。最初に知っている単語と知らない単語を素早く仕分け、毎日の新出語・間隔をあけた復習・寝る前の確認・最終テストをDay 1〜20の計画どおりに出題する。単語カード、フラッシュカード、間隔反復（SRS）アプリのような画面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1020);--ink:light-dark(#121726,#eef1fa);--mut:light-dark(#5e6678,#a3abc0);--line:light-dark(#e3e6ee,#232a40);--card:light-dark(#f4f6fb,#151b30);--blue:light-dark(#2340d8,#6f86ff);--blueBg:light-dark(#2340d8,#1a2a8c);--red:light-dark(#e2412f,#ff6b5a);--ok:light-dark(#1f9d6a,#3fd096);--know:light-dark(#9fb0ff,#4057d6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;background:var(--card);font-weight:600}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.pri{background:var(--blue);color:#fff}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header.top{background:var(--blueBg);color:#fff;padding:22px 0 26px}
+header.top .wrap{display:grid;gap:14px}
+.day{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.day b{font:800 clamp(40px,9vw,56px)/1.05 Inter,sans-serif}
+.day span{opacity:.85}
+h1{font-size:15px;font-weight:500;margin:0;opacity:.85}
+.strip{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px}
+.strip i{height:30px;border-radius:6px;background:rgba(255,255,255,.16);display:grid;place-items:center;font:600 11px Inter,sans-serif;font-style:normal}
+.strip i.done{background:rgba(255,255,255,.45)}
+.strip i.now{background:#fff;color:#2340d8}
+.strip i.rev{box-shadow:inset 0 -3px 0 #ffb4a8}
+.bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.18)}
+.bar s{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;opacity:.95}
+.legend em{font-style:normal;display:inline-flex;align-items:center;gap:6px}
+.legend em::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+main{padding:22px 0 60px}
+h2{font-size:20px;margin:26px 0 12px;line-height:1.3}
+.tasks{display:grid;gap:12px}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;border-radius:16px;background:var(--card)}
+.task .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font:800 16px Inter,sans-serif;color:var(--blue)}
+.task.ok .n{background:var(--ok);color:#fff}
+.task h3{margin:0;font-size:17px}
+.task p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.task .cnt{font:800 22px Inter,sans-serif}
+.task .act{grid-column:2/-1}
+@media(min-width:560px){.task .act{grid-column:auto}.task{grid-template-columns:44px minmax(0,1fr) auto auto}}
+.note{font-size:14px;color:var(--mut)}
+.blocks{display:grid;gap:8px}
+.blk{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.blk .bar{background:var(--line);height:14px}
+.blk b{text-align:right;font:600 13px Inter,sans-serif;color:var(--mut)}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+input[type=date]{font-size:16px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px}
+#sync{font-size:12px;opacity:.8}
+
+/* study screen */
+#study{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
+#study.on{display:flex}
+.sh{display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+.sh .t{font-weight:700;flex:1}
+.sh .c{font:600 14px Inter,sans-serif;color:var(--mut)}
+.prog{height:4px;background:var(--line)}
+.prog s{display:block;height:100%;background:var(--blue);transition:width .2s}
+.stage{flex:1;overflow:auto;display:grid;place-items:center;padding:20px 16px}
+.cardx{width:100%;max-width:620px;text-align:center}
+.word{font:800 clamp(38px,10vw,64px)/1.1 Inter,sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere}
+.meta{color:var(--mut);margin-top:6px;font-size:15px}
+.meaning{font-size:clamp(19px,4.6vw,24px);font-weight:700;margin-top:22px;line-height:1.45}
+.extra{margin:16px auto 0;text-align:left;max-width:560px;font-size:14px;color:var(--mut);display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.extra b{color:var(--ink);font-weight:600}
+.timer{height:6px;border-radius:99px;background:var(--line);overflow:hidden;max-width:320px;margin:26px auto 0}
+.timer s{display:block;height:100%;width:100%;background:var(--blue);transform-origin:left}
+.timer.go s{animation:shrink 3s linear forwards}
+.timer.late s{background:var(--red)}
+@keyframes shrink{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.timer.go s{animation:none}.prog s{transition:none}}
+.prev{min-height:54px;font-size:14px;color:var(--mut);padding:8px 16px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+.prev b{color:var(--ink)}
+.prev button{min-height:36px;padding:4px 12px;font-size:13px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px max(16px,env(safe-area-inset-left,0px)) max(14px,env(safe-area-inset-bottom,0px))}
+.btns button{min-height:62px;font-size:17px}
+.btns .no{background:light-dark(#fde7e4,#3a1a18);color:var(--red)}
+.btns .yes{background:light-dark(#e1f5ec,#123526);color:var(--ok)}
+.btns .one{grid-column:1/-1}
+.kbd{font:500 12px Inter,sans-serif;opacity:.6;margin-left:6px}
+.say{min-height:40px;padding:6px 12px;font-size:13px;margin-top:12px}
+.done h2{font-size:28px;margin:0 0 10px}
+.big{font:800 54px/1 Inter,sans-serif;color:var(--blue)}
+.miss{display:grid;gap:4px;text-align:left;margin-top:16px;max-height:40vh;overflow:auto;font-size:14px}
+.coach{border:1px solid var(--line);border-left:4px solid #4f7cff;border-radius:14px;padding:12px 14px;margin:0 0 12px}.coach h3{margin:0 0 6px;font-size:15px}.coach h3 small{font-weight:400;color:var(--mut);font-size:12px}.coach p{margin:0 0 6px;font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<a href="../" style="position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;padding:8px 12px;border-radius:999px;background:#0b4f8a;color:#fff;font:600 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px #0004">← ホーム</a>
+<script>window.JK_APP="eiken"</script><script src="../lib/gh.js"></script>
+
+<header class="top"><div class="wrap">
+  <h1>英検準1級 単熟語EX ・ 単語2,060語を20日間で</h1>
+  <div class="day"><b id="dayN">Day –</b><span id="dayD"></span></div>
+  <div class="strip" id="strip" aria-label="20日間の進み具合"></div>
+  <div class="bar" id="allBar" aria-hidden="true"></div>
+  <div class="legend" id="legend"></div>
+</div></header>
+
+<main class="wrap">
+  <section id="startBox" hidden>
+    <h2>はじめる日を決めましょう</h2>
+    <p class="note">Day 1 にする日を選びます。あとから設定で変えられます。</p>
+    <div class="row"><input type="date" id="startIn" aria-label="Day 1 の日付"><button class="pri" id="startGo">この日を Day 1 にする</button></div>
+  </section>
+
+  <section id="todayBox" hidden>
+    <h2 id="todayH">今日やること</h2>
+    <div class="tasks" id="tasks"></div>
+    <p class="note" id="todayNote"></p>
+  </section>
+
+  <section>
+    <h2>番号ごとの進み具合</h2>
+    <div class="blocks" id="blocks"></div>
+  </section>
+
+  <section style="margin-top:26px">
+    <details>
+      <summary>やり方と、なぜ効くのか</summary>
+      <ul class="note">
+        <li><b>仕分け</b>：単語を見て3秒以内に意味を思い浮かべ、「意味を見る」で確認してから「知ってた／知らなかった」を押します。瞬時にわかる単語は除外し、Day 20 にだけ確認します。</li>
+        <li><b>新しい単語</b>：30語ずつ。意味を思い出してから答えを見て、○か×を押します。×の単語は数語あとにまた出てきて、○が出るまで続きます（連続再学習）。</li>
+        <li><b>朝の復習</b>：覚えた日の翌日・3日後・7日後に出題されます。×なら翌日からやり直しです（間隔反復）。</li>
+        <li><b>寝る前の確認</b>：その日の新しい単語を1周だけ見ます。寝ている間に記憶が整理されます。</li>
+        <li><b>Day 17〜19</b>：新しい単語は出ません（Day 16 までに終わらなかった単語だけは、ここで分けて出します）。一度でも×になった単語と、まだ定着していない単語を毎日回します。<b>Day 20</b>は全2,060語の最終テストです。</li>
+      </ul>
+      <p class="note">キーボード：スペースで答えを見る、← または 1 で×、→ または 2 で○。</p>
+    </details>
+    <details>
+      <summary>設定とバックアップ</summary>
+      <div class="row"><label for="startEdit">Day 1 の日付</label><input type="date" id="startEdit"><button id="startSave">変更</button></div>
+      <div class="row"><button id="expBtn">記録をコピー</button><button id="impBtn">貼り付けた記録を読み込む</button><button id="resetBtn">記録を消す</button></div>
+      <textarea id="ioBox" aria-label="記録のテキスト" placeholder="ここに記録のテキストが入ります"></textarea>
+      <p class="note" id="ioMsg"></p>
+      <p id="sync" class="note"></p>
+    </details>
+  </section>
+</main>
+
+<div id="study" role="dialog" aria-modal="true" aria-labelledby="stT">
+  <div class="sh"><button id="stX" aria-label="やめてホームに戻る">← 戻る</button><span class="t" id="stT"></span><span class="c" id="stC"></span></div>
+  <div class="prog"><s id="stP"></s></div>
+  <div class="stage" id="stage"></div>
+  <div class="prev" id="prev"></div>
+  <div class="btns" id="btns"></div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const KEY = "eiken-pre1-2w-v1";
+const INT = [1, 2, 4];          // 覚えた日 → +1 → +3 → +7
+const CHUNK = 30;
+let W = [], byN = new Map();
+let S = { start: null, w: {}, quota: {}, newDone: {}, triLog: {}, final: null, v: 1 };
+let db = null, dbRef = null, saveT = null;
+
+/* ---------- 日付 ---------- */
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const today = () => ymd(new Date());
+const dayNum = () => S.start ? Math.floor((parse(today()) - parse(S.start)) / 864e5) + 1 : 0;
+const dateOf = n => { const d = parse(S.start); d.setDate(d.getDate() + n - 1); return d; };
+const md = d => (d.getMonth() + 1) + "/" + d.getDate() + "（" + "日月火水木金土"[d.getDay()] + "）";
+
+/* ---------- 単語の状態 ---------- */
+// s: 0 未仕分け / 1 知ってる / 2 知らない（まだ覚えていない） / 3 学習中
+// l: 段階 0-3（3で定着） d: 次に出る Day x: ×の回数 f: 覚えた Day k: 最後に○の Day
+const st = n => S.w[n] || (S.w[n] = { s: 0, l: 0, d: 0, x: 0, f: 0, k: 0 });
+
+/* ---------- 保存 ---------- */
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    if (!dbRef) return;
+    try { await dbRef.set({ json: JSON.stringify(S), at: Date.now() }); $("sync").textContent = "記録は GitHub にも保存されています（" + new Date().toLocaleTimeString() + "）"; }
+    catch (e) { $("sync").textContent = "今はネットにつながっていないので、この端末に保存しました。つながったら自動で送ります。"; }
+  }, 1200);
+}
+function load() {
+  try { const t = localStorage.getItem(KEY); if (t) S = Object.assign(S, JSON.parse(t)); } catch (e) {}
+}
+async function connect() {
+  try {
+    if (!window.claude?.use) return;
+    const [d, u] = await Promise.all([claude.use("db"), claude.use("user")]);
+    if (!d || !u) { $("sync").textContent = "記録はこの端末に保存されています（ホームで鍵を設定すると、ほかの端末とも同期します）。"; return; }
+    const id = await u.id();
+    db = d; dbRef = db.doc("data/users/" + id + "/plan");
+    try { const c = await db.doc("data/users/" + id + "/coach").get(); if (c.exists) { COACH = c.data(); try { localStorage.setItem(KEY + "-coach", JSON.stringify(COACH)); } catch (e) {} render(); } } catch (e) {}
+    const snap = await dbRef.get();
+    if (snap.exists) {
+      const r = JSON.parse(snap.data().json);
+      const mine = JSON.parse(localStorage.getItem(KEY) || "null");
+      // 進みが多い方を採用
+      const score = o => o ? Object.values(o.w || {}).filter(x => x.s).length + Object.values(o.newDone || {}).reduce((a, b) => a + b, 0) : -1;
+      if (score(r) >= score(mine)) { S = Object.assign({ start: null, w: {}, quota: {}, newDone: {}, triLog: {}, final: null, v: 1 }, r); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} render(); }
+      else save();
+    } else if (S.start) save();
+    $("sync").textContent = "記録は GitHub の保管場所に保存され、ほかの端末でも続きからできます。";
+  } catch (e) { $("sync").textContent = "記録はこの端末に保存されます。"; }
+}
+
+/* ---------- Claude コーチ（毎日の分析：data/users/{id}/coach） ---------- */
+let COACH = null; try { COACH = JSON.parse(localStorage.getItem(KEY + "-coach") || "null"); } catch (e) {}
+const coachHtml = () => COACH && COACH.at && COACH.at >= iso3() ? `<div class="coach"><h3>Claude コーチから <small>${esc(COACH.at.slice(5).replace("-", "/"))} の分析</small></h3>${(COACH.msg || []).map(t => `<p>${esc(t)}</p>`).join("")}</div>` : "";
+function iso3() { const d = new Date(Date.now() - 3 * 864e5); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+
+/* ---------- 今日のタスク ---------- */
+const LAST = 20, NEND = 16; // 全 20 日。新しい単語は Day 16 まで、Day 17〜19 は総復習、Day 20 は最終テスト
+const pool = () => W.filter(w => st(w[0]).s === 2).map(w => w[0]);
+const untri = () => W.filter(w => st(w[0]).s === 0).map(w => w[0]);
+function quotaToday(D) {
+  if (D < 1 || D >= LAST) return 0;
+  if (D > NEND) { const rest = pool().length + (S.newDone[D] || 0); return rest ? Math.ceil(rest / (LAST - D)) : 0; } // Day 16 までに終わらなかった単語は Day 19 までに分ける
+  // 残りの「覚える単語」（今日すでに覚えた分を含む）を最後の新出日までの日数で割る。
+  // まだ仕分けていない単語は、6割が「知らない」になる見積もりで足す。
+  const left = pool().length + (S.newDone[D] || 0) + Math.round(untri().length * 0.6);
+  return Math.max(0, Math.ceil(left / (NEND + 1 - D)));
+}
+function dueList(D) {
+  return W.map(w => w[0]).filter(n => {
+    const o = st(n);
+    if (o.s !== 3 || o.k === D) return false;
+    if (o.f === D || o.f === dayNum()) return false;          // 今日覚えた単語は寝る前に
+    if (o.d && o.d <= D) return true;
+    if (D > NEND && D < LAST && (o.l < 3 || o.x > 0)) return true;
+    return false;
+  });
+}
+const nightList = D => W.map(w => w[0]).filter(n => st(n).f === D && st(n).s === 3);
+
+/* Day 20 以降も、まだ覚えていない新しい単語が残っていれば出す（期間はそのまま） */
+function catchUp(T, D) {
+  const pl = pool().length, nd = S.newDone[D] || 0;
+  if (pl || nd) T.push(["まだ覚えていない単語", `残り ${pl}語。${CHUNK}語ずつ、できる分だけ進めます　今日終わった数 ${nd}語`, pl, "new", pl ? "30語やる" : null]);
+  const nl = nightList(D);
+  if (nl.length) T.push(["寝る前の確認", "今日覚えた単語を1周だけ見る", nl.length, "night", "はじめる"]);
+}
+/* ---------- 描画 ---------- */
+function render() {
+  const D = dayNum();
+  $("startBox").hidden = !!S.start;
+  $("todayBox").hidden = !S.start;
+  $("dayN").textContent = S.start ? (D < 1 ? "Day 1 まであと" + (1 - D) + "日" : D > LAST ? "おつかれさま" : "Day " + D) : "準備";
+  $("dayD").textContent = S.start ? (D >= 1 && D <= LAST ? "/ " + LAST + "　" + md(new Date()) : "Day 1 = " + md(parse(S.start))) : "Day 1 の日付を決めてください";
+  $("strip").innerHTML = Array.from({ length: LAST }, (_, i) => {
+    const n = i + 1;
+    return `<i class="${n < D ? "done" : n === D ? "now" : ""} ${n > NEND ? "rev" : ""}" title="Day ${n}${S.start ? " " + md(dateOf(n)) : ""}">${n}</i>`;
+  }).join("");
+
+  const cnt = { k: 0, m: 0, l: 0, u: 0, t: 0 };
+  for (const w of W) { const o = st(w[0]); if (o.s === 0) cnt.t++; else if (o.s === 1) cnt.k++; else if (o.s === 2) cnt.u++; else if (o.l >= 3) cnt.m++; else cnt.l++; }
+  const parts = [["知ってた", cnt.k, "#9fb0ff"], ["定着", cnt.m, "#4ee0a0"], ["覚えている途中", cnt.l, "#ffd166"], ["これから覚える", cnt.u, "#ff8a7a"], ["未仕分け", cnt.t, "rgba(255,255,255,.25)"]];
+  $("allBar").innerHTML = parts.map(p => `<s style="width:${p[1] / W.length * 100}%;background:${p[2]}"></s>`).join("");
+  $("legend").innerHTML = parts.map(p => `<em style="--c:${p[2]}">${p[0]} ${p[1]}</em>`).join("");
+
+  // 番号ブロック
+  const B = [[1, 500], [501, 1000], [1001, 1080], [1081, 1500], [1501, 2000], [2001, 2412]];
+  $("blocks").innerHTML = B.map(([a, b]) => {
+    const ws = W.filter(w => w[0] >= a && w[0] <= b);
+    const c = [0, 0, 0, 0, 0];
+    for (const w of ws) { const o = st(w[0]); c[o.s === 1 ? 0 : o.s === 3 ? (o.l >= 3 ? 1 : 2) : o.s === 2 ? 3 : 4]++; }
+    const col = ["var(--know)", "var(--ok)", "#f0b429", "var(--red)", "transparent"];
+    return `<div class="blk"><span>No. ${a}〜${b}</span><div class="bar">${c.map((v, i) => `<s style="width:${v / ws.length * 100}%;background:${col[i]}"></s>`).join("")}</div><b>${ws.length}語</b></div>`;
+  }).join("") + `<p class="note">青：知ってた　緑：定着　黄：覚えている途中　赤：これから覚える　空白：未仕分け</p>`;
+
+  if (!S.start) return;
+  const T = [];
+  const un = untri();
+  const q = quotaToday(D), nd = S.newDone[D] || 0;
+  if (D < 1) {
+    T.push(["仕分け（先取り）", `まだ仕分けていない単語 ${un.length}語`, un.length, "tri", un.length ? "はじめる" : null]);
+  } else if (D <= LAST) {
+    const du = dueList(D);
+    if (un.length && D < LAST) {
+      const a = un.filter(n => n <= 1080).length;
+      T.push(["仕分け", D === 1 && a ? `今日は No.1〜1080（残り${a}語）。1語3秒でどんどん進めます` : `残り ${un.length}語。1語3秒で`, D === 1 && a ? a : un.length, "tri", "はじめる"]);
+    }
+    if (D !== LAST) T.push([D > NEND ? "総復習" : "朝の復習", D > NEND ? "×になったことがある単語と、まだ定着していない単語" : "覚えてから1日・3日・7日たった単語", du.length, "rev", du.length ? "はじめる" : null]);
+    if (D <= NEND || (D < LAST && (pool().length || S.newDone[D]))) {
+      const pl = pool().length;
+      const t = [D > NEND ? "残りの新しい単語" : "新しい単語", `今日の目標 ${q}語（${CHUNK}語ずつ）　終わった数 ${nd}語`, Math.max(0, q - nd), "new", pl ? (nd < q ? "30語やる" : "もう30語") : null];
+      if (!pl && un.length) { t[1] = `今日の目標 ${q}語。仕分けで「知らない」にした単語がここに入ります`; t[5] = 1; }
+      T.push(t);
+    }
+    if (D < LAST) { const nl = nightList(D); T.push(["寝る前の確認", "今日覚えた単語を1周だけ見る", nl.length, "night", nl.length ? "はじめる" : null]); }
+    if (D === LAST) T.push(["最終テスト", "全2,060語（知ってた単語も含む）", W.length - (S.final ? Object.keys(S.final.r || {}).length : 0), "final", "はじめる"]);
+    if (D === LAST) catchUp(T, D);
+  } else {
+    const du = dueList(LAST - 1);
+    T.push(["その後の復習", "ここからは1日10〜15分。×が多かった単語を中心に", du.length, "rev", du.length ? "はじめる" : null]);
+    catchUp(T, D);
+  }
+  $("tasks").innerHTML = coachHtml() + T.map((t, i) => `<div class="task ${t[4] || t[5] ? "" : "ok"}"><span class="n">${t[4] || t[5] ? i + 1 : "✓"}</span><div><h3>${t[0]}</h3><p>${t[1]}</p></div><span class="cnt">${t[2]}</span>${t[4] ? `<button class="pri act" data-go="${t[3]}">${t[4]}</button>` : ""}</div>`).join("");
+  $("todayH").textContent = D >= 1 && D <= LAST ? "今日やること" : D < 1 ? "Day 1 の前にできること" : "20日間が終わりました";
+  $("todayNote").textContent = D >= 1 && D <= NEND ? "目標の語数は、残りの単語を Day " + NEND + " までで割って毎日決まります。終わったら「もう30語」で先に進めてもかまいません。" : D > NEND && D < LAST ? (pool().length || S.newDone[D] ? "Day " + NEND + " までに終わらなかった新しい単語を、Day " + (LAST - 1) + " までに分けて出します。総復習（×の単語）を先にやってから進めてください。" : "新しい単語は出ません。×の単語に集中する日です。") : "";
+  $("startEdit").value = S.start || "";
+}
+
+/* ---------- 学習画面 ---------- */
+let R = null; // セッション
+const speak = t => { try { const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = .9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} };
+function open(mode) {
+  const D = dayNum();
+  let q = [], title = "";
+  if (mode === "tri") { const un = untri(); const a = un.filter(n => n <= 1080); q = (a.length && D <= 1 ? a : un); title = "仕分け"; }
+  if (mode === "rev") { q = dueList(D > LAST ? LAST - 1 : D); title = D > NEND ? "総復習" : "朝の復習"; shuffle(q); }
+  if (mode === "new") { const p = pool(); q = p.slice(0, CHUNK); title = "新しい単語"; shuffle(q); }
+  if (mode === "night") { q = nightList(D); title = "寝る前の確認"; shuffle(q); }
+  if (mode === "final") { if (!S.final) S.final = { r: {} }; q = W.map(w => w[0]).filter(n => !(n in S.final.r)); shuffle(q); title = "最終テスト"; }
+  if (!q.length) return;
+  R = { mode, q, title, total: q.length, done: 0, shown: false, last: null, miss: [], t0: 0 };
+  $("stT").textContent = title;
+  $("study").classList.add("on");
+  document.body.style.overflow = "hidden";
+  show();
+  $("stX").focus();
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
+function close() { $("study").classList.remove("on"); document.body.style.overflow = ""; R = null; render(); }
+
+function cardHtml(w, reveal) {
+  const [n, word, mean, pr, pos, tip, ex] = w;
+  return `<div class="cardx"><div class="word" lang="en">${esc(word)}</div>
+  <div class="meta">No.${n}${pos ? "　" + esc(pos) : ""}${reveal && pr ? "　/" + esc(pr) + "/" : ""}</div>
+  ${reveal ? `<div class="meaning">${esc(mean)}</div>
+  <div class="extra">${tip ? `<div><b>コツ</b>　${esc(tip)}</div>` : ""}${ex ? `<div lang="en"><b>例文</b>　${esc(ex)}</div>` : ""}</div>` : ""}
+  <button class="say" data-say="${esc(word)}">発音を聞く</button></div>`;
+}
+function show() {
+  const D = dayNum();
+  $("stC").textContent = R.mode === "tri" ? `${R.done} / ${R.total}` : `残り ${R.q.length}`;
+  $("stP").style.width = (R.mode === "tri" || R.mode === "final" ? R.done / R.total : 1 - R.q.length / Math.max(R.total, R.q.length)) * 100 + "%";
+  if (!R.q.length) return finish();
+  const w = byN.get(R.q[0]);
+  if (R.mode === "tri") {
+    R.shown = false;
+    $("stage").innerHTML = `<div class="cardx"><div class="word" lang="en">${esc(w[1])}</div><div class="meta">No.${w[0]}</div><div class="timer" id="tm"><s></s></div></div>`;
+    requestAnimationFrame(() => { const t = $("tm"); if (t) { t.classList.add("go"); clearTimeout(R.lateT); R.lateT = setTimeout(() => t.classList.add("late"), 3000); } });
+    $("btns").innerHTML = `<button class="pri one" data-a="show">意味を見る<span class="kbd">space</span></button>`;
+    $("prev").innerHTML = `<span>3秒以内に意味が浮かんだか、を正直に判定します</span>` + UNDO();
+  } else {
+    R.shown = false;
+    $("stage").innerHTML = cardHtml(w, false);
+    $("btns").innerHTML = `<button class="pri one" data-a="show">答えを見る<span class="kbd">space</span></button>`;
+    $("prev").innerHTML = `<span>${R.mode === "new" ? "×の単語は少しあとにもう一度出て、○になるまで続きます" : R.mode === "final" ? "思い出してから答えを見ましょう" : R.mode === "night" ? "1周だけ。眺めるだけでなく、思い出してから見る" : "×の単語は○になるまで続きます"}</span>` + UNDO();
+  }
+}
+function reveal() {
+  if (!R || R.shown || !R.q.length) return;
+  R.shown = true;
+  if (R.mode === "tri") {
+    clearTimeout(R.lateT);
+    const w = byN.get(R.q[0]);
+    $("stage").innerHTML = `<div class="cardx"><div class="word" lang="en">${esc(w[1])}</div><div class="meta">No.${w[0]}${w[4] ? "　" + esc(w[4]) : ""}${w[3] ? "　/" + esc(w[3]) + "/" : ""}</div><div class="meaning">${esc(w[2])}</div><button class="say" data-say="${esc(w[1])}">発音を聞く</button></div>`;
+    $("btns").innerHTML = `<button class="no" data-a="0">知らなかった<span class="kbd">←</span></button><button class="yes" data-a="1">知ってた<span class="kbd">→</span></button>`;
+    $("prev").innerHTML = `<span>意味がすぐ浮かび、合っていたら「知ってた」</span>` + UNDO();
+    return;
+  }
+  $("stage").innerHTML = cardHtml(byN.get(R.q[0]), true);
+  $("btns").innerHTML = `<button class="no" data-a="0">× わからなかった<span class="kbd">←</span></button><button class="yes" data-a="1">○ わかった<span class="kbd">→</span></button>`;
+}
+function answer(a) {
+  if (!R || !R.q.length) return;
+  if (!R.shown) { reveal(); return; }
+  const D = dayNum(), n = R.q[0], o = st(n);
+  R.undo = { n, D, o: { ...o }, q: R.q.slice(), done: R.done, miss: R.miss.slice(), nd: S.newDone[D], tl: S.triLog[today()], fh: !!S.final && n in S.final.r, fv: S.final ? S.final.r[n] : undefined };
+  if (R.mode === "tri") {
+    o.s = a ? 1 : 2; R.q.shift(); R.done++; R.last = { n, a };
+    S.triLog[today()] = (S.triLog[today()] || 0) + 1;
+  } else if (R.mode === "new") {
+    R.q.shift();
+    if (a) { o.s = 3; o.l = 0; o.d = D + 1; o.f = D; o.k = 0; S.newDone[D] = (S.newDone[D] || 0) + 1; R.done++; }
+    else { R.q.splice(Math.min(R.q.length, 4), 0, n); R.miss.includes(n) || R.miss.push(n); }
+  } else if (R.mode === "rev") {
+    R.q.shift();
+    if (a) {
+      if (!R.miss.includes(n)) { o.l = Math.min(3, o.l + 1); o.d = o.l < 3 ? D + INT[o.l] : 0; }
+      o.k = D; R.done++;
+    } else {
+      if (!R.miss.includes(n)) { o.l = 0; o.x++; o.d = D + 1; R.miss.push(n); }
+      R.q.splice(Math.min(R.q.length, 4), 0, n);
+    }
+  } else if (R.mode === "night") {
+    R.q.shift(); R.done++;
+    if (!a) { o.l = 0; o.d = D + 1; R.miss.push(n); }
+  } else if (R.mode === "final") {
+    R.q.shift(); R.done++;
+    S.final.r[n] = a ? 1 : 0;
+    if (!a) { o.s = 3; o.l = 0; o.x++; o.d = D + 1; R.miss.push(n); }
+  }
+  save(); show();
+}
+const UNDO = () => R && R.undo ? `<button data-a="undo">↶ 直前の答えを取り消す</button>` : "";
+function undo() {
+  const u = R && R.undo; if (!u) return;
+  S.w[u.n] = u.o; R.q = u.q; R.done = u.done; R.miss = u.miss;
+  if (u.nd === undefined) delete S.newDone[u.D]; else S.newDone[u.D] = u.nd;
+  if (u.tl === undefined) delete S.triLog[today()]; else S.triLog[today()] = u.tl;
+  if (S.final) { if (u.fh) S.final.r[u.n] = u.fv; else delete S.final.r[u.n]; }
+  R.undo = null; save(); show();
+}
+function finish() {
+  clearTimeout(R.lateT);
+  const D = dayNum();
+  let msg = "";
+  if (R.mode === "tri") {
+    const k = Object.values(S.w).filter(o => o.s === 1).length, u = Object.values(S.w).filter(o => o.s === 2).length;
+    msg = `<h2>仕分けおわり</h2><p>知ってた <b>${k}</b>語 ／ これから覚える <b>${u}</b>語</p><p class="note">今日の「新しい単語」の目標は ${quotaToday(D)}語になりました。</p>`;
+  } else if (R.mode === "final") {
+    const r = Object.values(S.final.r), ok = r.filter(x => x).length;
+    msg = `<h2>最終テスト</h2><div class="big">${Math.round(ok / r.length * 100)}%</div><p>${ok} / ${r.length}語</p>${R.miss.length ? `<p class="note">×だった単語は明日から復習に出ます。</p>` : ""}`;
+  } else {
+    msg = `<h2>${esc(R.title)}おわり</h2><p>${R.done}語${R.miss.length ? `、×になったのは ${R.miss.length}語` : "、全部○"}</p>`;
+  }
+  const mList = R.miss.length ? `<div class="miss">${R.miss.slice(0, 200).map(n => { const w = byN.get(n); return `<div><b lang="en">${esc(w[1])}</b>　${esc(w[2])}</div>`; }).join("")}</div>` : "";
+  $("stage").innerHTML = `<div class="cardx done">${msg}${mList}</div>`;
+  const more = R.mode === "new" && pool().length;
+  $("btns").innerHTML = more ? `<button data-a="home">ホームへ</button><button class="pri" data-a="more">次の30語</button>` : `<button class="pri one" data-a="home">ホームへ</button>`;
+  $("prev").innerHTML = UNDO();
+}
+
+/* ---------- 操作 ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.go) open(b.dataset.go);
+  if (b.dataset.say) speak(b.dataset.say);
+  if (b.dataset.fix && R?.last) { st(R.last.n).s = 2; R.last.a = 0; save(); show(); }
+  const a = b.dataset.a;
+  if (a === "show") reveal();
+  else if (a === "home") close();
+  else if (a === "undo") undo();
+  else if (a === "more") { close(); open("new"); }
+  else if (a === "0" || a === "1") answer(+a);
+});
+document.addEventListener("keydown", e => {
+  if (!R || e.target.matches("input,textarea")) return;
+  if (e.key === "Escape") return close();
+  if ((e.key === "z" || e.key === "Backspace") && R.undo) { e.preventDefault(); return undo(); }
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (R.q.length && !R.shown) reveal(); return; }
+  if (!R.q.length) return;
+  if (e.key === "ArrowLeft" || e.key === "1") { e.preventDefault(); answer(0); }
+  if (e.key === "ArrowRight" || e.key === "2") { e.preventDefault(); answer(1); }
+});
+$("stX").onclick = close;
+$("startIn").value = today();
+$("startGo").onclick = () => { S.start = $("startIn").value || today(); save(); render(); };
+$("startSave").onclick = () => { if ($("startEdit").value) { S.start = $("startEdit").value; S.quota = {}; save(); render(); $("ioMsg").textContent = "Day 1 の日付を変えました。"; } };
+$("expBtn").onclick = async () => { const t = JSON.stringify(S); $("ioBox").value = t; try { await navigator.clipboard.writeText(t); $("ioMsg").textContent = "コピーしました。"; } catch (e) { $("ioMsg").textContent = "上の枠のテキストを選んでコピーしてください。"; } };
+$("impBtn").onclick = () => { try { const r = JSON.parse($("ioBox").value); if (!r.w) throw 0; S = Object.assign({ start: null, w: {}, quota: {}, newDone: {}, triLog: {}, final: null, v: 1 }, r); save(); render(); $("ioMsg").textContent = "読み込みました。"; } catch (e) { $("ioMsg").textContent = "読み込めませんでした。記録のテキスト全体を貼り付けてください。"; } };
+let resetArm = 0;
+$("resetBtn").onclick = () => { if (!resetArm) { resetArm = 1; $("resetBtn").textContent = "本当に消す（もう一度押す）"; setTimeout(() => { resetArm = 0; $("resetBtn").textContent = "記録を消す"; }, 4000); return; } S = { start: null, w: {}, quota: {}, newDone: {}, triLog: {}, final: null, v: 1 }; save(); render(); $("ioMsg").textContent = "記録を消しました。"; };
+
+/* ---------- 起動 ---------- */
+load();
+$("tasks").innerHTML = `<p class="note" id="ld">単語を読み込んでいます…</p>`;
+$("todayBox").hidden = false;
+(async () => {
+  try {
+    const res = await JK.data("eiken-words.json");
+    const reader = res.body.getReader(); const chunks = []; let got = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); got += value.length; const l = $("ld"); if (l) l.textContent = `単語を読み込んでいます… ${Math.round(got / 1024)} KB`; }
+    const txt = new TextDecoder().decode(await new Blob(chunks).arrayBuffer());
+    W = JSON.parse(txt); byN = new Map(W.map(w => [w[0], w]));
+    render();
+    connect();
+  } catch (e) { $("tasks").innerHTML = `<p class="note">単語データを読み込めませんでした。ページを開き直してください。</p>`; }
+})();
+}
+</script>
+</body>
+</html>
