@@ -1,6 +1,6 @@
 /* ネットなしでも開けるように、アプリの画面を端末に保存する。
    開くときは保存してある版をすぐ出し、裏で新しい版を取りに行く（電波が弱くても待たない） */
-const V = "jk-app-v2";
+const V = "jk-app-v3";
 const FILES = ["./", "index.html", "manifest.webmanifest", "lib/gh.js", "icons/icon-192.png", "icons/apple-touch-icon.png", "eiken/", "jukugo/", "kobunshi/", "kakomon/"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("jk-app-") && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

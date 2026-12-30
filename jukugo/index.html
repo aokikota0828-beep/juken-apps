@@ -5,14 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="受験アプリ"><meta name="theme-color" content="#0b4f8a"><title>速読英熟語 14日間トレーニング</title>
 <meta name="claude:search" content="『速読英熟語』の熟語875個を14日間で覚えるための学習アプリ。最初に知っている熟語と知らない熟語を素早く仕分け、毎日の新しい熟語・間隔をあけた復習・寝る前の確認・最終テストを Day 1〜14 の計画どおりに出題する。意味に加えて語法・例文・関連表現・覚えるコツを表示。熟語カード、フラッシュカード、間隔反復（SRS）アプリ。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1020);--ink:light-dark(#121726,#eef1fa);--mut:light-dark(#5e6678,#a3abc0);--line:light-dark(#e3e6ee,#232a40);--card:light-dark(#f4f6fb,#151b30);--blue:light-dark(#2340d8,#6f86ff);--blueBg:light-dark(#2340d8,#1a2a8c);--red:light-dark(#e2412f,#ff6b5a);--ok:light-dark(#1f9d6a,#3fd096);--know:light-dark(#9fb0ff,#4057d6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",-apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;background:var(--card);font-weight:600}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -22,11 +20,11 @@ button:disabled{opacity:.4;cursor:default}
 header.top{background:var(--blueBg);color:#fff;padding:22px 0 26px}
 header.top .wrap{display:grid;gap:14px}
 .day{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.day b{font:800 clamp(40px,9vw,56px)/1.05 Inter,sans-serif}
+.day b{font:800 clamp(40px,9vw,56px)/1.05 Inter,-apple-system,system-ui,sans-serif}
 .day span{opacity:.85}
 h1{font-size:15px;font-weight:500;margin:0;opacity:.85}
 .strip{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px}
-.strip i{height:30px;border-radius:6px;background:rgba(255,255,255,.16);display:grid;place-items:center;font:600 11px Inter,sans-serif;font-style:normal}
+.strip i{height:30px;border-radius:6px;background:rgba(255,255,255,.16);display:grid;place-items:center;font:600 11px Inter,-apple-system,system-ui,sans-serif;font-style:normal}
 .strip i.done{background:rgba(255,255,255,.45)}
 .strip i.now{background:#fff;color:#2340d8}
 .strip i.rev{box-shadow:inset 0 -3px 0 #ffb4a8}
@@ -39,18 +37,18 @@ main{padding:22px 0 60px}
 h2{font-size:20px;margin:26px 0 12px;line-height:1.3}
 .tasks{display:grid;gap:12px}
 .task{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;border-radius:16px;background:var(--card)}
-.task .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font:800 16px Inter,sans-serif;color:var(--blue)}
+.task .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font:800 16px Inter,-apple-system,system-ui,sans-serif;color:var(--blue)}
 .task.ok .n{background:var(--ok);color:#fff}
 .task h3{margin:0;font-size:17px}
 .task p{margin:2px 0 0;color:var(--mut);font-size:14px}
-.task .cnt{font:800 22px Inter,sans-serif}
+.task .cnt{font:800 22px Inter,-apple-system,system-ui,sans-serif}
 .task .act{grid-column:2/-1}
 @media(min-width:560px){.task .act{grid-column:auto}.task{grid-template-columns:44px minmax(0,1fr) auto auto}}
 .note{font-size:14px;color:var(--mut)}
 .blocks{display:grid;gap:8px}
 .blk{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
 .blk .bar{background:var(--line);height:14px}
-.blk b{text-align:right;font:600 13px Inter,sans-serif;color:var(--mut)}
+.blk b{text-align:right;font:600 13px Inter,-apple-system,system-ui,sans-serif;color:var(--mut)}
 details{border-top:1px solid var(--line);padding:12px 0}
 summary{cursor:pointer;font-weight:700;min-height:32px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
@@ -63,12 +61,12 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;border-
 #study.on{display:flex}
 .sh{display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
 .sh .t{font-weight:700;flex:1}
-.sh .c{font:600 14px Inter,sans-serif;color:var(--mut)}
+.sh .c{font:600 14px Inter,-apple-system,system-ui,sans-serif;color:var(--mut)}
 .prog{height:4px;background:var(--line)}
 .prog s{display:block;height:100%;background:var(--blue);transition:width .2s}
 .stage{flex:1;overflow:auto;display:grid;place-items:center;padding:20px 16px;align-items:start}.stage>*{margin-block:auto}
 .cardx{width:100%;max-width:620px;text-align:center}
-.word{font:800 clamp(38px,10vw,64px)/1.1 Inter,sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere}
+.word{font:800 clamp(38px,10vw,64px)/1.1 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere}
 .meta{color:var(--mut);margin-top:6px;font-size:15px}
 .meaning{font-size:clamp(19px,4.6vw,24px);font-weight:700;margin-top:22px;line-height:1.45}
 .extra{margin:16px auto 0;text-align:left;max-width:560px;font-size:14px;color:var(--mut);display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}
@@ -87,10 +85,10 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;border-
 .btns .no{background:light-dark(#fde7e4,#3a1a18);color:var(--red)}
 .btns .yes{background:light-dark(#e1f5ec,#123526);color:var(--ok)}
 .btns .one{grid-column:1/-1}
-.kbd{font:500 12px Inter,sans-serif;opacity:.6;margin-left:6px}
+.kbd{font:500 12px Inter,-apple-system,system-ui,sans-serif;opacity:.6;margin-left:6px}
 .say{min-height:40px;padding:6px 12px;font-size:13px;margin-top:12px}
 .done h2{font-size:28px;margin:0 0 10px}
-.big{font:800 54px/1 Inter,sans-serif;color:var(--blue)}
+.big{font:800 54px/1 Inter,-apple-system,system-ui,sans-serif;color:var(--blue)}
 .miss{display:grid;gap:4px;text-align:left;margin-top:16px;max-height:40vh;overflow:auto;font-size:14px}
 .coach{border:1px solid var(--line);border-left:4px solid #4f7cff;border-radius:14px;padding:12px 14px;margin:0 0 12px}.coach h3{margin:0 0 6px;font-size:15px}.coach h3 small{font-weight:400;color:var(--mut);font-size:12px}.coach p{margin:0 0 6px;font-size:14px;line-height:1.6}
 </style>
